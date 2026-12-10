@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>İzin Takvimi</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="İzin"><meta name="theme-color" content="#16202b"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap"><style id="css">
+:root{ /* düzen: yıl seçimi ve özet karoları üstte, seçili yılın 12 aylık ızgarası ortada, tarih sıralı döküm altta */
+  --bg:#f2f4f7;--surface:#fff;--ink:#16202b;--muted:#5c6978;--line:#dbe1e8;
+  --sahsi:#2c57d4;--on-sahsi:#fff;--sirket:#e09a1f;--on-sirket:#231803;
+  --tatil:#b93a34;--tatil-bg:#f8dcd9;--hak:#1b8457;--neg:#b3261e;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#0f151c;--surface:#18212b;--ink:#e7ecf2;--muted:#94a2b1;--line:#2b3746;
+  --sahsi:#7b9bff;--on-sahsi:#0b1430;--sirket:#f0ab3c;--on-sirket:#231803;
+  --tatil:#ff9189;--tatil-bg:#45211f;--hak:#55c795;--neg:#ff8a80}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0f151c;--surface:#18212b;--ink:#e7ecf2;--muted:#94a2b1;--line:#2b3746;
+  --sahsi:#7b9bff;--on-sahsi:#0b1430;--sirket:#f0ab3c;--on-sirket:#231803;
+  --tatil:#ff9189;--tatil-bg:#45211f;--hak:#55c795;--neg:#ff8a80}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);font-variant-numeric:tabular-nums}
+#root{max-width:1180px;margin:0 auto;padding:28px 20px 56px;display:grid;gap:24px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:2rem;line-height:1.15}
+h2{font-size:1.15rem}
+p{margin:0}
+.alt{color:var(--muted);max-width:65ch}
+header{display:grid;gap:6px}
+
+.yillar{display:flex;flex-wrap:wrap;gap:6px}
+.yillar button{font:600 .95rem var(--body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.yillar button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.ozet{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.karo{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:2px}
+.karo>span{color:var(--muted);font-size:.82rem}
+.karo b{font-family:var(--display);font-size:1.9rem;line-height:1.1}
+.karo input{font:700 1.9rem/1.1 var(--display);width:100%;box-sizing:border-box;border:0;border-bottom:2px dashed var(--muted);background:none;color:var(--ink);padding:0}
+.karo.son{border:2px solid var(--ink)}
+.karo .eksi,.eksi{color:var(--neg)}.karo .arti,.arti{color:var(--hak)}
+
+.arac{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+.arac fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.arac legend{float:left;padding:0;margin-right:12px;color:var(--muted)}
+.arac label{display:flex;align-items:center;gap:6px;cursor:pointer}
+#hakgun{width:4.2em;font:16px var(--body);padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.yedek{display:grid;gap:10px}
+.yedek div{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;color:var(--muted)}
+#yedekal{font:600 .95rem var(--body);padding:8px 18px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+#yedekal:focus-visible,input:focus-visible,.yillar button:focus-visible{outline:2px solid var(--sahsi);outline-offset:2px}
+
+.takvim{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:14px}
+.ay{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;align-content:start}
+.ay h3{font-size:1rem}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.gh{font-size:.7rem;color:var(--muted);text-align:center}
+.d{aspect-ratio:1;display:grid;place-items:center;position:relative;box-sizing:border-box;border:2px solid transparent;border-radius:7px;background:none;color:var(--ink);font:inherit;font-size:.85rem;padding:0}
+button.d{cursor:pointer;touch-action:manipulation}
+@media (hover:hover){button.d:not(.tam):not(.yarim):not(.tatil):hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+button.tam:hover,button.yarim:hover{filter:brightness(1.1)}}
+button.d:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.hs{color:var(--muted)}
+.tatil{background:var(--tatil-bg);color:var(--tatil);font-weight:600}
+.yt::before{content:"";position:absolute;bottom:2px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:var(--tatil)}
+.sahsi{--c:var(--sahsi);--on:var(--on-sahsi)}
+.sirket{--c:var(--sirket);--on:var(--on-sirket)}
+.hakc{--c:var(--hak)}
+.tam{background:var(--c);color:var(--on);font-weight:600}
+.yarim{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);font-weight:600}
+.yarim::after{content:"½";position:absolute;top:-3px;right:1px;font-size:.55rem}
+.hak{box-shadow:0 0 0 2px var(--hak)}
+
+.lejant{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--muted);font-size:.88rem}
+.lejant div{display:flex;align-items:center;gap:8px}
+.lejant .d{width:24px;font-size:.72rem;flex:none}
+
+.dokum{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:.8rem;font-weight:500}
+tr:last-child td{border-bottom:0}
+.r{text-align:right}
+td.r{font-weight:600}
+.cip{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:8px}
+@media (max-width:600px){
+  #root{padding:16px 16px 40px;gap:18px}
+  h1{font-size:1.5rem}
+  .yillar button{padding:8px 12px}
+  .ozet{grid-template-columns:1fr 1fr;gap:8px}
+  .karo{padding:10px 12px}
+  .karo b,.karo input{font-size:1.4rem}
+  .karo.son{grid-column:1/-1}
+  .arac{gap:8px;padding:8px 0}
+  .arac fieldset{width:100%;gap:2px 14px}
+  .arac legend{display:none}
+  .arac label{padding:6px 0}
+  .d{font-size:1rem}
+  th,td{padding:8px 10px}
+}
+</style></head><body><div id="root"></div><script type="application/json" id="state">{"start":0,"grants":{},"leaves":{"2027-03-08":[0.5,"sirket"],"2027-03-12":[1,"sirket"],"2027-05-20":[1,"sirket"],"2027-05-21":[1,"sirket"],"2027-07-16":[1,"sirket"],"2027-10-28":[0.5,"sirket"],"2028-02-25":[0.5,"sirket"],"2028-05-02":[1,"sirket"],"2028-05-03":[1,"sirket"],"2028-05-04":[0.5,"sirket"],"2028-08-31":[1,"sirket"],"2028-09-01":[1,"sirket"],"2027-12-31":[1,"sirket"]}}</script><script id="app">
+const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const GUN=['Pt','Sa','Ça','Pe','Cu','Ct','Pz'];
+const YILLAR=[2027,2028,2029,2030,2031,2032,2033,2034,2035];
+// Dini bayramların ilk günleri: R Ramazan (3 gün), K Kurban (4 gün); bir önceki gün arife (yarım gün)
+const BAYRAM=[['R','2027-03-09'],['K','2027-05-16'],['R','2028-02-26'],['K','2028-05-05'],['R','2029-02-14'],['K','2029-04-24'],['R','2030-02-04'],['K','2030-04-13'],['R','2031-01-24'],['K','2031-04-02'],['R','2032-01-14'],['K','2032-03-22'],['R','2033-01-02'],['K','2033-03-11'],['R','2033-12-23'],['K','2034-03-01'],['R','2034-12-12'],['K','2035-02-18'],['R','2035-12-01']];
+const TATIL={};
+function tatil(k,g,ad){const t=TATIL[k];TATIL[k]=t?[Math.max(t[0],g),t[1]+' ve '+ad]:[g,ad]}
+const kay=(k,n)=>new Date(Date.parse(k)+n*864e5).toISOString().slice(0,10);
+for(const y of YILLAR){tatil(y+'-01-01',1,'Yılbaşı');tatil(y+'-04-23',1,'Ulusal Egemenlik ve Çocuk Bayramı');tatil(y+'-05-01',1,'Emek ve Dayanışma Günü');tatil(y+'-05-19',1,'Atatürk\'ü Anma, Gençlik ve Spor Bayramı');tatil(y+'-07-15',1,'Demokrasi ve Millî Birlik Günü');tatil(y+'-08-30',1,'Zafer Bayramı');tatil(y+'-10-28',.5,'Cumhuriyet Bayramı arifesi, öğleden sonra tatil');tatil(y+'-10-29',1,'Cumhuriyet Bayramı')}
+for(const [t,k] of BAYRAM){const ad=t==='R'?'Ramazan Bayramı':'Kurban Bayramı';tatil(kay(k,-1),.5,ad+' arifesi, öğleden sonra tatil');for(let i=0;i<(t==='R'?3:4);i++)tatil(kay(k,i),1,ad+' '+(i+1)+'. gün')}
+const TUR={sirket:'Şirketin bağladığı',sahsi:'Şahsi izin'};
+const ANAHTAR='izin-takvimi-v1';
+let S=JSON.parse(document.getElementById('state').textContent);
+try{const k=localStorage.getItem(ANAHTAR);if(k)S=JSON.parse(k)}catch(_){}
+const root=document.getElementById('root');
+let mode='sahsi',hakGun=14,msg='';
+let yil=+location.hash.slice(2);
+if(!YILLAR.includes(yil))yil=Math.min(2035,Math.max(2027,new Date().getFullYear()));
+
+const num=n=>n.toLocaleString('tr-TR').replace('-','−');
+const sign=n=>(n>0?'+':'')+num(n);
+const pad=n=>String(n).padStart(2,'0');
+const tarih=k=>+k.slice(8)+' '+AY[+k.slice(5,7)-1]+' '+k.slice(0,4);
+const renk=n=>n<0?'eksi':n>0?'arti':'';
+
+function ledger(){
+  const ev=[];
+  for(const k in S.leaves)ev.push([k,-S.leaves[k][0],S.leaves[k][1]]);
+  for(const k in S.grants)ev.push([k,S.grants[k],'hakc']);
+  ev.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:b[1]-a[1]);
+  let b=S.start;
+  return ev.map(e=>[...e,b+=e[1]]);
+}
+function bal(k,L){let b=S.start;for(const e of L){if(e[0]>k)break;b=e[3]}return b}
+
+function month(y,m,L){
+  const first=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7,n=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  let h='<section class="ay"><h3>'+AY[m]+'</h3><div class="grid">'+GUN.map(g=>'<span class="gh">'+g+'</span>').join('')+(first?'<span style="grid-column:span '+first+'"></span>':'');
+  for(let d=1;d<=n;d++){
+    const k=y+'-'+pad(m+1)+'-'+pad(d),wd=(first+d-1)%7,t=TATIL[k],iz=S.leaves[k],g=S.grants[k];
+    const cls=['d'],tip=[tarih(k)];
+    if(wd>4)cls.push('hs');
+    if(t){cls.push(t[0]===1?'tatil':'yt');tip.push(t[1])}
+    if(iz){cls.push(iz[1],iz[0]===1?'tam':'yarim');tip.push(TUR[iz[1]]+' '+num(iz[0])+' gün')}
+    if(g){cls.push('hak');tip.push('Hakediş '+sign(g)+' gün')}
+    const is=wd<5&&!(t&&t[0]===1),open=is||mode==='hakc';
+    if(is||g)tip.push('Bakiye '+num(bal(k,L)));
+    const a=' class="'+cls.join(' ')+'" title="'+tip.join(' · ')+'"';
+    h+=open?'<button type="button" data-k="'+k+'"'+a+'>'+d+'</button>':'<span'+a+'>'+d+'</span>';
+  }
+  return h+'</div></section>';
+}
+
+function render(){
+  const L=ledger(),Y=yil,ilk=Y+'-01-01',son=Y+'-12-31',bas=bal((Y-1)+'-12-31',L),end=bal(son,L);
+  const LY=L.filter(e=>e[0]>=ilk&&e[0]<=son),used={sirket:0,sahsi:0};
+  let hak=0,low=[ilk,bas];
+  for(const e of LY){if(e[2]==='hakc')hak+=e[1];else used[e[2]]-=e[1];if(e[3]<low[1])low=[e[0],e[3]]}
+  const f=document.activeElement,odak=f&&(f.dataset.k?'[data-k="'+f.dataset.k+'"]':f.id?'#'+f.id:'');
+  const karo=(l,v,c)=>'<div class="karo '+(c||'')+'"><span>'+l+'</span><b>'+v+'</b></div>';
+  const radio=(v,l)=>'<label><input type="radio" name="mode" id="mode-'+v+'" value="'+v+'"'+(mode===v?' checked':'')+'><span class="cip '+v+'" style="margin:0"></span>'+l+'</label>';
+  root.innerHTML='<header><h1>İzin Takvimi</h1><p class="alt">Bir iş gününe tıkla: tam gün, yarım gün, kaldır. Hakediş için Hakediş\'i seç, gün sayısını yaz, hakediş gününe tıkla. Girdiler bu cihazda kendiliğinden saklanır.</p></header>'
+  +'<nav class="yillar" aria-label="Yıl">'+YILLAR.map(y=>'<button type="button" id="yil-'+y+'" data-y="'+y+'"'+(y===Y?' aria-current="true"':'')+'>'+y+'</button>').join('')+'</nav>'
+  +'<div class="ozet">'+(Y===YILLAR[0]?'<label class="karo" for="start"><span>1 Ocak '+Y+' bakiyesi (elle girilir)</span><input id="start" type="number" step="0.5" class="'+renk(S.start)+'" value="'+S.start+'"></label>':karo('1 Ocak '+Y+' bakiyesi (devreden)','<span class="'+renk(bas)+'">'+num(bas)+'</span>'))+karo('Şirketin bağladığı',num(used.sirket)+' gün')+karo('Şahsi izin',num(used.sahsi)+' gün')+karo('Hakediş',sign(hak)+' gün')+karo('31 Aralık '+Y+' bakiyesi','<span class="'+renk(end)+'">'+num(end)+'</span>','son')+'</div>'
+  +'<p class="alt">'+Y+' içinde en düşük nokta '+num(low[1])+' gün ('+tarih(low[0])+').</p>'
+  +'<div class="arac"><fieldset><legend>Tıklayınca eklenecek</legend>'+radio('sahsi','Şahsi izin')+radio('sirket','Şirketin bağladığı')+radio('hakc','Hakediş')+'<label><input id="hakgun" type="number" min="0.5" step="0.5" value="'+hakGun+'" aria-label="Hakediş gün sayısı">gün</label></fieldset></div>'
+  +'<div class="lejant"><div><span class="d sahsi tam">9</span>Şahsi izin</div><div><span class="d sirket tam">12</span>Şirketin bağladığı</div><div><span class="d sahsi yarim">8</span>Yarım gün izin</div><div><span class="d tatil">29</span>Resmi tatil</div><div><span class="d yt">28</span>Yarım gün resmi tatil</div><div><span class="d hak">22</span>Hakediş günü</div></div>'
+  +'<div class="takvim">'+AY.map((_,m)=>month(Y,m,L)).join('')+'</div>'
+  +'<section style="display:grid;gap:10px"><h2>'+Y+' dökümü</h2><div class="dokum"><table><thead><tr><th>Tarih</th><th>Tür</th><th class="r">Gün</th><th class="r">Bakiye</th></tr></thead><tbody><tr><td>'+tarih(ilk)+'</td><td>Devreden bakiye</td><td class="r"></td><td class="r '+renk(bas)+'">'+num(bas)+'</td></tr>'
+  +LY.map(e=>'<tr><td>'+tarih(e[0])+'</td><td><span class="cip '+e[2]+'"></span>'+(TUR[e[2]]||'Hakediş')+'</td><td class="r">'+sign(e[1])+'</td><td class="r '+renk(e[3])+'">'+num(e[3])+'</td></tr>').join('')
+  +'</tbody></table></div><p class="alt">Hafta sonları ve tam gün resmi tatiller izinden düşmez. Öğleden sonrası resmi tatil olan arife günlerine en fazla yarım gün izin yazılır. Dini bayram günleri Diyanet\'in dini günler listelerine göre girildi.</p></section>'
+  +'<section class="yedek"><h2>Yedek</h2><p class="alt">Girdiler yalnızca bu cihazda saklanır. Cihaz değiştirmeden önce ya da başka bir cihaza taşımak için yedek al.</p><div><button type="button" id="yedekal">Yedek indir</button><label>Yedekten yükle <input type="file" id="yukle" accept=".json,application/json"></label><span role="status">'+msg+'</span></div></section>';
+  if(odak){const b=root.querySelector(odak);if(b)b.focus()}
+}
+
+function toggle(k){
+  if(mode==='hakc'){
+    if(S.grants[k])delete S.grants[k];
+    else if(hakGun>0)S.grants[k]=hakGun;
+    else return;
+  }else{
+    const t=TATIL[k],max=t&&t[0]===.5?.5:1,cur=S.leaves[k];
+    if(!cur)S.leaves[k]=[max,mode];
+    else if(cur[0]===1)cur[0]=.5;
+    else delete S.leaves[k];
+  }
+  kaydet();
+}
+
+function kaydet(){
+  try{localStorage.setItem(ANAHTAR,JSON.stringify(S));msg='';navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}
+  catch(_){msg='Bu tarayıcı girdileri saklayamıyor'}
+  render();
+}
+
+// iPhone/iPad: paylaşım menüsü açılır, oradan Dosyalara Kaydet seçilir
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform);
+function yedek(){
+  const f=new File([JSON.stringify(S)],'izin-yedek.json',{type:'application/json'});
+  if(IOS&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]}).catch(()=>{});
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();
+}
+async function yukle(f){
+  try{const y=JSON.parse(await f.text());if(typeof y.start!=='number'||!y.leaves||!y.grants)throw 0;S=y;kaydet();msg='Yedek yüklendi'}
+  catch(_){msg='Bu dosya bir izin yedeği değil'}
+  render();
+}
+
+root.addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]'),y=e.target.closest('[data-y]');
+  if(b)toggle(b.dataset.k);
+  else if(y){yil=+y.dataset.y;try{location.hash='y'+yil}catch(_){}render()}
+  else if(e.target.id==='yedekal')yedek();
+});
+root.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.name==='mode'){mode=t.value;render()}
+  else if(t.id==='hakgun')hakGun=+t.value;
+  else if(t.id==='start'&&t.value!==''){S.start=+t.value;kaydet()}
+  else if(t.id==='yukle'&&t.files[0])yukle(t.files[0]);
+});
+addEventListener('hashchange',()=>{const h=+location.hash.slice(2);if(YILLAR.includes(h)&&h!==yil){yil=h;render()}});
+render();
+</script></body></html>
